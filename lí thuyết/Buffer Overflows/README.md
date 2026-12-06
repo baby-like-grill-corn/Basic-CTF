@@ -75,13 +75,13 @@ Phần giải thích này giả định rằng điểm thực thi hiện tại n
 
 Hàm add được gọi bằng toán hạng call trong ngôn ngữ assembly, trong trường hợp này là callq sym.add. Toán hạng call có thể nhận một nhãn làm đối số (ví dụ: tên hàm), hoặc nó có thể nhận một địa chỉ bộ nhớ làm độ lệch đến vị trí bắt đầu của hàm dưới dạng call *value. Sau khi hàm add được gọi (và sau khi nó hoàn thành), chương trình cần biết điểm nào để tiếp tục trong chương trình. Để làm điều này, máy tính đẩy địa chỉ của lệnh tiếp theo lên ngăn xếp, trong trường hợp này là địa chỉ của lệnh trên dòng chứa movl %eax, local_4h. Sau đó, chương trình sẽ cấp phát một khung ngăn xếp cho hàm mới, thay đổi con trỏ lệnh hiện tại thành lệnh đầu tiên trong hàm, thay đổi con trỏ ngăn xếp (rsp) thành đỉnh của ngăn xếp, và thay đổi con trỏ khung (rbp) để trỏ đến điểm bắt đầu của khung mới.
 
-<img width="644" height="328" alt="unnamed" src="https://github.com/user-attachments/assets/51bc2275-8125-407a-b116-c0dd86026065" />
+<img width="644" height="328" alt="unnamed" src="https://github.com/user-attachments/assets/51bc2275-8125-407a-b116-c0dd86026065" /></br>
 
 <img width="203" height="196" alt="BZMUlMe" src="https://github.com/user-attachments/assets/f1c6d670-19ed-4675-b9f8-4c177bf1b535" />
-Sau khi hàm hoàn thành việc thực thi, nó sẽ gọi lệnh trả về (retq). Lệnh này sẽ lấy giá trị của địa chỉ trả về từ ngăn xếp, giải phóng khung ngăn xếp cho hàm add, thay đổi con trỏ lệnh thành giá trị của địa chỉ trả về, thay đổi con trỏ ngăn xếp (rsp) thành đỉnh của ngăn xếp và thay đổi con trỏ khung (rbp) thành khung ngăn xếp của hàm calc.
+Sau khi hàm hoàn thành việc thực thi, nó sẽ gọi lệnh trả về (retq). Lệnh này sẽ lấy giá trị của địa chỉ trả về từ ngăn xếp, giải phóng khung ngăn xếp cho hàm add, thay đổi con trỏ lệnh thành giá trị của địa chỉ trả về, thay đổi con trỏ ngăn xếp (rsp) thành đỉnh của ngăn xếp và thay đổi con trỏ khung (rbp) thành khung ngăn xếp của hàm calc.</br>
 
-<img width="201" height="125" alt="VF6LfjU" src="https://github.com/user-attachments/assets/071c7c73-832a-4205-a424-e8fb7536f401" />
-<img width="650" height="358" alt="unnamed" src="https://github.com/user-attachments/assets/11530a4e-7ae9-43f2-9a88-c0ad0a56372f" />
+<img width="201" height="125" alt="VF6LfjU" src="https://github.com/user-attachments/assets/071c7c73-832a-4205-a424-e8fb7536f401" /></br>
+<img width="650" height="358" alt="unnamed" src="https://github.com/user-attachments/assets/11530a4e-7ae9-43f2-9a88-c0ad0a56372f" /></br>
 
 Giờ chúng ta đã hiểu cách thức chuyển giao quyền điều khiển thông qua các hàm, hãy cùng xem xét cách thức chuyển giao dữ liệu.
 
