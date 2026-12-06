@@ -105,7 +105,8 @@ Giờ đây chúng ta có thể thấy rằng một hàm gọi có thể lưu tr
 4. rbx, r12, r13, r14 là thanh ghi callee-saved, nghĩa là hàm được gọi phải tự lưu trữ giá trị của chúng.
 5. rbp cũng là thanh ghi callee-saved, thường được sử dụng như con trỏ khung (frame pointer).
 6. rsp là thanh ghi được gọi (caller-saved), nhưng trong một số trường hợp, nó có thể được sử dụng như một thanh ghi callee-saved tùy theo cách triển khai.
-
+#### caller-saved là thanh ghi do hàm gọi (caller) chịu trách nhiệm lưu
+#### callee-saved là thanh ghi do hàm được gọi (callee) chịu trách nhiệm lưu (thường được gọi là volatile và non-volatile registers).
 Cho đến nay, đây là một ví dụ chi tiết hơn về ngăn xếp thời gian chạy:
 
 <img width="652" height="372" alt="vA0ug3J" src="https://github.com/user-attachments/assets/3528ae5d-931b-435f-bccf-0387e05222f7" />
