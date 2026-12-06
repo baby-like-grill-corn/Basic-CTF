@@ -69,9 +69,9 @@ calc(4, 5)
 
 Phần giải thích này giả định rằng điểm thực thi hiện tại nằm bên trong hàm calc. Trong trường hợp này, calc được gọi là hàm gọi và add được gọi là hàm được gọi. Sau đây là mã hợp ngữ bên trong hàm calc.
 
-<img width="685" height="388" alt="unnamed" src="https://github.com/user-attachments/assets/53cf4685-56de-4e8a-a462-8961600d54f5" />
+<img width="685" height="388" alt="unnamed" src="https://github.com/user-attachments/assets/53cf4685-56de-4e8a-a462-8961600d54f5" /> </br>
 
-<img width="264" height="126" alt="14sqeAZ" src="https://github.com/user-attachments/assets/5b000455-f9da-4ebd-8578-6db6978227aa" />
+<img width="264" height="126" alt="14sqeAZ" src="https://github.com/user-attachments/assets/5b000455-f9da-4ebd-8578-6db6978227aa" /></br>
 
 Hàm add được gọi bằng toán hạng call trong ngôn ngữ assembly, trong trường hợp này là callq sym.add. Toán hạng call có thể nhận một nhãn làm đối số (ví dụ: tên hàm), hoặc nó có thể nhận một địa chỉ bộ nhớ làm độ lệch đến vị trí bắt đầu của hàm dưới dạng call *value. Sau khi hàm add được gọi (và sau khi nó hoàn thành), chương trình cần biết điểm nào để tiếp tục trong chương trình. Để làm điều này, máy tính đẩy địa chỉ của lệnh tiếp theo lên ngăn xếp, trong trường hợp này là địa chỉ của lệnh trên dòng chứa movl %eax, local_4h. Sau đó, chương trình sẽ cấp phát một khung ngăn xếp cho hàm mới, thay đổi con trỏ lệnh hiện tại thành lệnh đầu tiên trong hàm, thay đổi con trỏ ngăn xếp (rsp) thành đỉnh của ngăn xếp, và thay đổi con trỏ khung (rbp) để trỏ đến điểm bắt đầu của khung mới.
 
