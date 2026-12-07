@@ -111,6 +111,46 @@ Cho đến nay, đây là một ví dụ chi tiết hơn về ngăn xếp thời
 
 <img width="652" height="372" alt="vA0ug3J" src="https://github.com/user-attachments/assets/3528ae5d-931b-435f-bccf-0387e05222f7" />
 
+# Endianess
+
+Trong các chương trình trên, bạn có thể thấy rằng thông tin nhị phân được biểu diễn ở định dạng thập lục phân. Các kiến ​​trúc khác nhau thực tế biểu diễn cùng một số thập lục phân theo những cách khác nhau, và điều này được gọi là Endianess. Hãy lấy giá trị 0x12345678 làm ví dụ. Ở đây, giá trị có trọng số thấp nhất là giá trị bên phải nhất (78) trong khi giá trị có trọng số cao nhất là giá trị bên trái nhất (12).
+
+Little Endian là cách sắp xếp giá trị từ byte có trọng số thấp nhất đến byte có trọng số cao nhất:
+
+<img width="649" height="76" alt="tSYo8AS" src="https://github.com/user-attachments/assets/576388b2-dfed-4874-a6b3-dd619502b012" />
+
+Big Endian là cách sắp xếp giá trị từ byte quan trọng nhất đến byte ít quan trọng nhất.
+
+<img width="657" height="77" alt="ltUjHQ7" src="https://github.com/user-attachments/assets/364cf885-09ab-477b-b787-5b7981416a6a" />
+
+Ở đây, mỗi "giá trị" yêu cầu ít nhất một byte để biểu diễn, như một phần của đối tượng nhiều byte.
+
+# Ghi đè biến
+
+Giờ chúng ta đã xem xét tất cả thông tin cơ bản, hãy cùng tìm hiểu cách thức hoạt động của hiện tượng tràn số. Nếu bạn xem thư mục overflow-1, bạn sẽ thấy một số mã C với một chương trình nhị phân. Mục tiêu của bạn là thay đổi giá trị của biến số nguyên.
+
+<img width="580" height="255" alt="unnamed" src="https://github.com/user-attachments/assets/37e2a82c-e5a6-4b86-908a-a2263760d553" />
+
+Từ đoạn mã C, bạn có thể thấy rằng biến số nguyên và bộ đệm ký tự được cấp phát liền kề nhau - vì bộ nhớ được cấp phát theo từng byte liền kề, bạn có thể giả định rằng biến số nguyên và bộ đệm ký tự được cấp phát cạnh nhau.
+
+Lưu ý: điều này không phải lúc nào cũng đúng. Với cách cấu hình trình biên dịch và ngăn xếp, khi các biến được cấp phát, chúng cần được căn chỉnh theo các giới hạn kích thước cụ thể (ví dụ: 8 byte, 16 byte) để dễ dàng hơn cho việc cấp phát/giải phóng bộ nhớ. Vì vậy, nếu một mảng 12 byte được cấp phát trong trường hợp ngăn xếp được căn chỉnh theo 16 byte, thì cấu trúc bộ nhớ sẽ trông như thế này:
+
+<img width="430" height="74" alt="kjxX8SC" src="https://github.com/user-attachments/assets/9f49e330-8dab-4a7a-81f9-db58c10909b0" />
+
+Trình biên dịch sẽ tự động cộng thêm 4 byte để đảm bảo kích thước của biến phù hợp với kích thước ngăn xếp. Từ hình ảnh ngăn xếp ở trên, ta có thể giả định rằng khung ngăn xếp cho hàm chính trông như thế này:
+
+<img width="311" height="296" alt="lqE6o0S" src="https://github.com/user-attachments/assets/3ff320e0-b887-4b2e-9935-5a367d134cf9" />
+
+Mặc dù ngăn xếp phát triển theo chiều xuống dưới, khi dữ liệu được sao chép/ghi vào bộ đệm, nó được sao chép từ địa chỉ thấp hơn lên địa chỉ cao hơn. Tùy thuộc vào cách dữ liệu được nhập vào bộ đệm, điều đó có nghĩa là có thể ghi đè lên biến số nguyên. Từ mã C, bạn có thể thấy rằng hàm `gets` được sử dụng để nhập dữ liệu vào bộ đệm từ đầu vào chuẩn. Hàm `gets` rất nguy hiểm vì nó không thực sự kiểm tra độ dài - Điều này có nghĩa là bạn có thể nhập nhiều hơn 14 byte dữ liệu, điều này sau đó sẽ ghi đè lên biến số nguyên.
+
+Hãy thử chạy chương trình C trong thư mục này để ghi đè lên biến ở trên!
+
+
+
+
+
+
+
 
 
 
