@@ -145,7 +145,58 @@ Mặc dù ngăn xếp phát triển theo chiều xuống dưới, khi dữ liệ
 
 Hãy thử chạy chương trình C trong thư mục này để ghi đè lên biến ở trên!
 
+# Ghi đè con trỏ hàm
+Ví dụ, hãy xem thư mục overflow-2. Bên trong thư mục này, bạn sẽ thấy đoạn mã C sau.
 
+<img width="502" height="443" alt="unnamed" src="https://github.com/user-attachments/assets/a7353f09-3145-488e-bccb-3f2ed4fb2312" />
+
+Tương tự như ví dụ trên, dữ liệu được đọc vào bộ đệm bằng hàm `gets`, nhưng biến phía trên bộ đệm không phải là con trỏ đến một hàm. Con trỏ, như tên gọi của nó, được sử dụng để trỏ đến một vị trí bộ nhớ, và trong trường hợp này, vị trí bộ nhớ đó là vị trí của hàm thông thường. Ngăn xếp được bố trí tương tự như ví dụ trên, nhưng lần này bạn phải tìm cách gọi hàm đặc biệt (có thể sử dụng địa chỉ bộ nhớ của hàm). Hãy thử gọi hàm đặc biệt trong chương trình.
+
+Hãy nhớ rằng kiến ​​trúc của máy này là little endian
+
+# Tràn bộ đệm
+Ví dụ, hãy xem thư mục overflow-3. Bên trong thư mục này, bạn sẽ tìm thấy đoạn mã C sau.
+
+<img width="559" height="249" alt="unnamed" src="https://github.com/user-attachments/assets/b7927a30-e0e6-4ff5-b166-d7ca07c40a15" />
+
+Ví dụ này sẽ đề cập đến một số điều thú vị và hữu ích hơn mà bạn có thể làm với lỗi tràn bộ đệm. Trong các ví dụ trước, chúng ta đã thấy rằng khi một chương trình nhận đầu vào do người dùng kiểm soát, nó có thể không kiểm tra độ dài, và do đó người dùng độc hại có thể ghi đè các giá trị và thực sự thay đổi các biến.
+
+Trong ví dụ này, trong hàm copy_arg, chúng ta có thể thấy rằng hàm strcpy đang sao chép đầu vào từ một chuỗi (là argv[1], là một đối số dòng lệnh) vào một bộ đệm có độ dài 140 byte. Do bản chất của strcpy, nó không kiểm tra độ dài của dữ liệu được nhập vào, vì vậy ở đây cũng có thể xảy ra tràn bộ đệm - chúng ta có thể làm điều gì đó độc hại hơn ở đây.
+
+Hãy cùng xem ngăn xếp sẽ trông như thế nào đối với hàm copy_arg (ngăn xếp này không bao gồm khung ngăn xếp của hàm strcpy):
+
+<img width="333" height="233" alt="zNMC7in" src="https://github.com/user-attachments/assets/5838a1f4-a0d0-4863-89a3-3cc5ddab71ac" />
+
+Trước đó, chúng ta đã thấy rằng khi một hàm (trong trường hợp này là main) gọi một hàm khác (trong trường hợp này là copy_args), nó cần thêm địa chỉ trả về vào ngăn xếp để hàm được gọi (copy_args) biết nơi chuyển quyền điều khiển sau khi hoàn thành việc thực thi. Từ ngăn xếp ở trên, chúng ta biết rằng dữ liệu sẽ được sao chép từ buffer[0] lên buffer[140]. Vì chúng ta có thể tràn bộ đệm, nên điều đó cũng có nghĩa là chúng ta có thể tràn địa chỉ trả về với giá trị của riêng mình. Chúng ta có thể kiểm soát nơi hàm trả về và thay đổi luồng thực thi của chương trình (rất tuyệt phải không?).
+
+Chúng ta biết rằng mình có thể kiểm soát luồng thực thi bằng cách chỉ định địa chỉ trả về đến một địa chỉ bộ nhớ nào đó, vậy làm thế nào để thực sự làm được điều gì đó hữu ích với điều này? Đây là lúc shellcode phát huy tác dụng; shellcode theo nghĩa đen là mã lệnh sẽ mở ra một shell. Cụ thể hơn, nó là các lệnh nhị phân có thể được thực thi. Vì shellcode chỉ là mã máy (dưới dạng các lệnh nhị phân), bạn thường có thể bắt đầu bằng cách viết một chương trình C để thực hiện những gì bạn muốn, biên dịch nó thành mã assembly và trích xuất các ký tự thập lục phân (hoặc cách khác là tự viết mã assembly). Hiện tại, chúng ta sẽ sử dụng shellcode này để mở một shell cơ bản:
+```
+\x48\xb9\x2f\x62\x69\x6e\x2f\x73\x68\x11\x48\xc1\xe1\x08\x48\xc1\xe9\x08\x51\x48\x8d\x3c\x24\x48\x31\xd2\xb0\x3b\x0f\x05
+```
+Vậy tại sao chúng ta không thử thực thi shellcode này? Ý tưởng cơ bản là chúng ta cần trỏ địa chỉ trả về bị ghi đè đến shellcode, nhưng chúng ta thực sự lưu trữ shellcode ở đâu và trỏ đến địa chỉ nào? Tại sao chúng ta không lưu trữ shellcode trong buffer - vì chúng ta biết địa chỉ ở đầu buffer, chúng ta chỉ cần ghi đè địa chỉ trả về để trỏ đến đầu buffer. Đây là quy trình tổng quát cho đến nay:
+
+1. Tìm địa chỉ bắt đầu của bộ đệm và địa chỉ bắt đầu của địa chỉ trả về.
+2. Tính toán sự khác biệt giữa các địa chỉ này để bạn biết cần nhập bao nhiêu dữ liệu để gây tràn bộ nhớ.
+3. Bắt đầu bằng cách nhập shellcode vào bộ đệm, nhập dữ liệu ngẫu nhiên giữa shellcode và địa chỉ trả về, và địa chỉ của bộ đệm vào địa chỉ trả về.
+
+<img width="325" height="217" alt="ktEI9zu" src="https://github.com/user-attachments/assets/3f5ee357-3b79-4f37-b3c0-bca38dec1343" />
+
+Về lý thuyết, điều này có vẻ hoạt động khá tốt. Tuy nhiên, địa chỉ bộ nhớ có thể không giống nhau trên các hệ thống khác nhau, ngay cả trên cùng một máy tính khi chương trình được biên dịch lại. Vì vậy, chúng ta có thể làm cho điều này linh hoạt hơn bằng cách sử dụng Lệnh NOP là lệnh không thực hiện thao tác nào - khi hệ thống xử lý lệnh này, nó không làm gì cả và tiếp tục thực thi. Lệnh NOP được biểu diễn bằng \x90. Việc đưa các lệnh NOP vào payload có nghĩa là kẻ tấn công có thể nhảy đến bất kỳ đâu trong vùng bộ nhớ chứa lệnh NOP và cuối cùng đạt được các lệnh mong muốn. Đây chính là ý nghĩa của việc tiêm mã độc.vectơsẽ trông như thế này:
+
+<img width="641" height="58" alt="olQ17Tg" src="https://github.com/user-attachments/assets/f17354aa-34ee-4461-842d-de9846b6f096" />
+
+Chắc hẳn bạn đã nhận thấy rằng shellcode, địa chỉ bộ nhớ và các lệnh NOP thường được viết dưới dạng mã thập lục phân. Để dễ dàng truyền payload cho chương trình đầu vào, bạn có thể sử dụng Python:
+```
+python -c “print (NOP * no_of_nops + shellcode + random_data * no_of_random_data + memory address)”
+```
+Sử dụng định dạng này cho thử thách này sẽ trông như thế này:
+```
+python -c “print(‘\x90’ * 30 + ‘\x48\xb9\x2f\x62\x69\x6e\x2f\x73\x68\x11\x48\xc1\xe1\x08\x48\xc1\xe9\x08\x51\x48\x8d\x3c\x24\x48\x31\xd2\xb0\x3b\x0f\x05’ +
+‘\x41’ * 60 + 
+‘\xef\xbe\xad\xde’) | ./program_name
+ ”
+```
+Trong một số trường hợp, bạn có thể cần truyền tham số xargs trước ./program_name.
 
 
 
